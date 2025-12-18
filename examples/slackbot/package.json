@@ -1,0 +1,16 @@
+{
+  "name": "foosball-slackbot",
+  "version": "1.0.0",
+  "description": "Slack bot for Foosball Tracker",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "@slack/bolt": "^3.17.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

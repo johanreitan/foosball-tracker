@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "players" ADD COLUMN     "elo" INTEGER NOT NULL DEFAULT 1000;

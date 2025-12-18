@@ -1,36 +1,194 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Foosball Tracker
+
+A Next.js web application for tracking foosball players and games with admin authentication.
+
+## Tech Stack
+
+- **Framework:** Next.js 14 (App Router)
+- **Database:** NeonDB (PostgreSQL)
+- **ORM:** Prisma 6
+- **Styling:** Tailwind CSS
+- **Authentication:** Simple password authentication with HTTP-only cookies
+- **Deployment:** Vercel-ready
+
+## Features
+
+- Admin authentication with secure password hashing
+- Player management (CRUD operations)
+- Game registration with team assignment
+- Dashboard with leaderboard and statistics
+- Recent games tracking
+- Win/loss/tie statistics per player
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Set Up Database
+
+Create a PostgreSQL database on [NeonDB](https://neon.tech) (or any PostgreSQL provider).
+
+### 3. Configure Environment Variables
+
+Copy `.env.example` to `.env` and fill in your values:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+
+```env
+# Database - Your NeonDB connection string
+DATABASE_URL="postgresql://user:password@host.neon.tech/dbname?sslmode=require"
+
+# Admin credentials
+ADMIN_USERNAME="admin"
+ADMIN_PASSWORD_HASH=""  # Generate this in step 4
+
+# Session secret (generate a random string)
+SESSION_SECRET="your-random-secret-key-here"
+```
+
+### 4. Generate Admin Password Hash
+
+```bash
+npx tsx scripts/hash-password.ts your-password-here
+```
+
+Copy the generated hash to `ADMIN_PASSWORD_HASH` in your `.env` file.
+
+### 5. Run Database Migrations
+
+```bash
+npx prisma migrate dev --name init
+```
+
+This will create the necessary database tables.
+
+### 6. Generate Prisma Client
+
+```bash
+npx prisma generate
+```
+
+### 7. Start Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit [http://localhost:3000](http://localhost:3000) to see your app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+/
+├── prisma/
+│   └── schema.prisma          # Database schema
+├── src/
+│   ├── app/
+│   │   ├── page.tsx           # Landing page
+│   │   ├── login/             # Login page
+│   │   ├── admin/             # Protected admin pages
+│   │   │   ├── page.tsx       # Dashboard
+│   │   │   ├── players/       # Player management
+│   │   │   └── games/         # Game management
+│   │   └── api/               # API routes
+│   │       ├── auth/          # Authentication endpoints
+│   │       ├── players/       # Player CRUD
+│   │       └── games/         # Game CRUD
+│   ├── lib/
+│   │   ├── db.ts              # Prisma client
+│   │   └── auth.ts            # Auth utilities
+│   ├── components/
+│   │   ├── Navbar.tsx
+│   │   ├── PlayerForm.tsx
+│   │   └── GameForm.tsx
+│   └── middleware.ts          # Route protection
+├── scripts/
+│   └── hash-password.ts       # Password hash generator
+└── .env                       # Environment variables (not in git)
+```
 
-## Learn More
+## Database Schema
 
-To learn more about Next.js, take a look at the following resources:
+### Players
+- `id` (UUID, primary key)
+- `name` (String, required)
+- `email` (String, optional, unique)
+- `createdAt` (DateTime)
+- `updatedAt` (DateTime)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Games
+- `id` (UUID, primary key)
+- `playedAt` (DateTime)
+- `team1Score` (Int)
+- `team2Score` (Int)
+- `createdAt` (DateTime)
+- `updatedAt` (DateTime)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### GamePlayers (junction table)
+- `id` (UUID, primary key)
+- `gameId` (UUID, foreign key)
+- `playerId` (UUID, foreign key)
+- `team` (Int: 1 or 2)
 
-## Deploy on Vercel
+## Deployment to Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push your code to GitHub (make sure `.env` is in `.gitignore`)
+2. Import your project in Vercel
+3. Add environment variables in Vercel dashboard:
+   - `DATABASE_URL`
+   - `ADMIN_USERNAME`
+   - `ADMIN_PASSWORD_HASH`
+   - `SESSION_SECRET`
+4. Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+After deployment, run migrations against your production database:
+
+```bash
+npx prisma migrate deploy
+```
+
+## Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm start` - Start production server
+- `npx prisma studio` - Open Prisma Studio (database GUI)
+- `npx prisma migrate dev` - Create and apply migrations
+- `npx tsx scripts/hash-password.ts <password>` - Generate password hash
+
+## Security Notes
+
+- Admin credentials are stored as environment variables
+- Passwords are hashed using bcrypt (10 rounds)
+- Sessions use HTTP-only cookies
+- All admin routes are protected by middleware
+- `.env` file is excluded from git
+
+## Development Tips
+
+1. Use Prisma Studio to view/edit data:
+   ```bash
+   npx prisma studio
+   ```
+
+2. Reset database (careful - deletes all data):
+   ```bash
+   npx prisma migrate reset
+   ```
+
+3. Format Prisma schema:
+   ```bash
+   npx prisma format
+   ```
+
+## License
+
+MIT
